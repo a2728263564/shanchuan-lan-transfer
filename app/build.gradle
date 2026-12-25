@@ -1,0 +1,29 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.lan.transfer'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.lan.transfer"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildTypes {
+        release { minifyEnabled false }
+    }
+}
+
+// 纯 Android Framework API，无任何第三方依赖，CodeAssist 设备端可直接构建
+dependencies {
+}
