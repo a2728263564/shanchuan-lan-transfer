@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>闪传 · 局域网互传</title>
+<style>
+:root{
+  --bg:#f2f5fa; --card:#ffffff; --ink:#182033; --sub:#7a869c; --line:#e6ebf3;
+  --brand:#3b6ef6; --brand-2:#6d8dff; --brand-soft:#eaf0ff; --ok:#18a86b; --ok-soft:#e6f8f0;
+  --danger:#e5484d; --danger-soft:#fdecec; --shadow:0 8px 28px rgba(30,50,100,.06);
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#11151e;--card:#1a202c;--ink:#eef2fa;--sub:#8d99ae;--line:#2a3343;
+  --brand:#5b86ff;--brand-2:#8aa7ff;--brand-soft:#1c2a4a;--ok:#3dd899;--ok-soft:#14352a;
+  --danger:#ff6b70;--danger-soft:#3d1c22;--shadow:0 8px 28px rgba(0,0,0,.25)}
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,system-ui,"PingFang SC",sans-serif;-webkit-font-smoothing:antialiased}
+body{background:linear-gradient(180deg,var(--brand-soft) 0%,var(--bg) 260px) no-repeat;min-height:100dvh;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.wrap{max-width:720px;margin:0 auto;padding:22px 16px}
+header{display:flex;align-items:center;gap:13px;margin-bottom:20px}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--brand),var(--brand-2));display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(59,110,246,.28);flex:none}
+.logo svg{width:24px;height:24px;fill:#fff}
+h1{font-size:20px;margin:0;letter-spacing:-.02em}
+.tag{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px;margin-top:2px}
+.dot{width:7px;height:7px;border-radius:99px;background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;box-shadow:var(--shadow)}
+.addr-card{background:linear-gradient(135deg,var(--brand-soft),var(--card));display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.addr-card .grow{flex:1;min-width:160px}
+.kicker{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--sub);text-transform:uppercase}
+.addr{font:600 15px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--brand);overflow-wrap:anywhere;margin-top:2px}
+button{font:inherit;cursor:pointer;border:0;border-radius:11px;padding:9px 14px;min-height:40px;background:var(--brand);color:#fff;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s,filter .12s}
+button:active{transform:scale(.97)}
+button:hover{filter:brightness(1.05)}
+.sec{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
+.mini{padding:6px 11px;min-height:36px;font-size:13px;border-radius:10px}
+.ghost{background:var(--brand-soft);color:var(--brand);border:0}
+.danger{background:var(--danger-soft);color:var(--danger);border:0}
+svg.ic{width:16px;height:16px;fill:currentColor;flex:none}
+.drop{border:2px dashed var(--line);border-radius:15px;padding:30px 16px;text-align:center;cursor:pointer;background:var(--bg);transition:.18s}
+.drop:hover,.drop.over{border-color:var(--brand);background:var(--brand-soft)}
+.drop .up{width:48px;height:48px;margin:0 auto 10px;border-radius:15px;background:var(--brand-soft);color:var(--brand);display:flex;align-items:center;justify-content:center}
+.drop .up svg{width:24px;height:24px;fill:currentColor}
+.drop b{display:block;font-size:16px}
+.drop span{display:block;font-size:12px;color:var(--sub);margin-top:4px}
+input[type=file]{display:none}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sec-head h2{font-size:15px;margin:0;display:flex;align-items:center;gap:8px}
+.chip{font-size:11px;font-weight:700;background:var(--brand-soft);color:var(--brand);padding:2px 8px;border-radius:99px}
+.live{font-size:11px;color:var(--sub);display:flex;align-items:center;gap:5px}
+.bar{height:5px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:7px}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--brand-2));border-radius:99px;transition:width .12s}
+.up-item{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;background:var(--bg);border-radius:12px}
+.up-item .grow{flex:1;min-width:0}
+.up-item .nm{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.up-item .pct{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.item{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.ficon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;letter-spacing:.02em;flex:none}
+.f-pdf{background:#fdecec;color:#dc2626}.f-apk{background:#e6f8f0;color:#16a34a}.f-img{background:#f3e8ff;color:#9333ea}
+.f-vid{background:#fff2e0;color:#ea580c}.f-zip{background:#fef3c7;color:#b45309}.f-other{background:var(--brand-soft);color:var(--brand)}
+.grow{flex:1;min-width:0}
+.nm{font-weight:600;overflow-wrap:anywhere;word-break:break-all}
+.meta{font-size:12px;color:var(--sub);margin-top:1px}
+.acts{display:flex;gap:6px;flex:none}
+.empty{text-align:center;padding:26px 10px;color:var(--sub);font-size:13px}
+.empty .e{font-size:28px;opacity:.5;display:block;margin-bottom:6px}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(12px);background:var(--ink);color:var(--card);padding:11px 18px;border-radius:99px;font-size:13px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;z-index:9;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:420px){.wrap{padding:16px 12px}.card{padding:14px}.acts button{padding:6px 9px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5z"/></svg></div>
+    <div>
+      <h1>闪传</h1>
+      <div class="tag"><span class="dot"></span>同一 Wi-Fi 互传 · 无需账号</div>
+    </div>
+  </header>
+
+  <div class="card addr-card">
+    <div class="grow">
+      <div class="kicker">当前入口</div>
+      <div class="addr" id="addr"></div>
+    </div>
+    <button class="sec mini" onclick="copyAddr()"><svg class="ic" viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg>复制</button>
+    <button class="ghost mini" onclick="load()"><svg class="ic" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>刷新</button>
+  </div>
+
+  <div class="card">
+    <div class="drop" id="drop">
+      <div class="up"><svg viewBox="0 0 24 24"><path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5z"/></svg></div>
+      <b>点此选择文件，或拖到这里</b>
+      <span>支持多选 · 大文件 · 传完可直接下载</span>
+    </div>
+    <input type="file" id="picker" multiple>
+    <div id="upbox"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-head">
+      <h2>共享文件 <span class="chip" id="cnt">0</span></h2>
+      <span class="live"><span class="dot"></span>自动刷新</span>
+    </div>
+    <div id="files"><div class="empty"><span class="e">📁</span>还没有文件，上传一个试试</div></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':n<1073741824?(n/1048576).toFixed(1)+' MB':(n/1073741824).toFixed(2)+' GB';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2500)}
+function copyAddr(){const u=location.origin;if(navigator.clipboard)navigator.clipboard.writeText(u).then(()=>toast('地址已复制'),()=>toast(u));else toast(u)}
+$('addr').textContent=location.origin;
+function iconOf(name){
+  const e=(name.split('.').pop()||'').toLowerCase();
+  if(e==='pdf')return ['f-pdf','PDF'];
+  if(e==='apk')return ['f-apk','APK'];
+  if(['jpg','jpeg','png','gif','webp','heic','bmp'].includes(e))return ['f-img','IMG'];
+  if(['mp4','mkv','mov','avi','webm'].includes(e))return ['f-vid','VID'];
+  if(['zip','rar','7z','tar','gz'].includes(e))return ['f-zip','ZIP'];
+  return ['f-other',(e||'FILE').slice(0,4).toUpperCase()];
+}
+function load(){
+  fetch('/api/files').then(r=>r.json()).then(list=>{
+    $('cnt').textContent=list.length;
+    if(!list.length){$('files').innerHTML='<div class="empty"><span class="e">📁</span>还没有文件，上传一个试试</div>';return}
+    $('files').innerHTML=list.map(f=>{
+      const [cls,lab]=iconOf(f.name);
+      return `<div class="item"><div class="ficon ${cls}">${lab}</div>
+        <div class="grow"><div class="nm">${esc(f.name)}</div><div class="meta">${fmt(f.size)} · ${esc(f.time)}</div></div>
+        <div class="acts"><a class="ghost mini" style="text-decoration:none" href="${f.url}" download="${esc(f.name)}">下载</a>
+        <button class="danger mini" data-name="${esc(f.name)}" onclick="delFile(this.dataset.name)">删</button></div></div>`;
+    }).join('');
+  }).catch(()=>toast('连接失败'));
+}
+async function delFile(name){
+  if(!confirm('删除「'+name+'」？'))return;
+  try{const r=await fetch('/delete?name='+encodeURIComponent(name),{method:'POST'});
+    if(r.ok){toast('已删除');load()}else toast('删除失败');
+  }catch(e){toast('删除失败')}
+}
+function upload(file){
+  const id='u'+Math.random().toString(36).slice(2);
+  const [cls,lab]=iconOf(file.name);
+  const d=document.createElement('div');d.className='up-item';
+  d.innerHTML=`<div class="ficon ${cls}">${lab}</div><div class="grow"><div class="nm">${esc(file.name)}</div><div class="bar"><i></i></div></div><span class="pct" id="${id}p">0%</span>`;
+  $('upbox').appendChild(d);
+  const pct=$(id+'p'),bar=d.querySelector('.bar>i');
+  const x=new XMLHttpRequest();x.open('POST','/upload?name='+encodeURIComponent(file.name));
+  x.upload.onprogress=e=>{if(e.lengthComputable){const p=Math.round(e.loaded/e.total*100);pct.textContent=p+'%';bar.style.width=p+'%'}};
+  x.onload=()=>{if(x.status===200){pct.textContent='完成';pct.style.color='var(--ok)';bar.style.background='var(--ok)';load();toast('已上传 '+file.name)}
+    else{pct.textContent='失败';pct.style.color='var(--danger)';bar.style.background='var(--danger)'}};
+  x.onerror=()=>{pct.textContent='失败';pct.style.color='var(--danger)';bar.style.background='var(--danger)'};
+  x.send(file);
+}
+const onFiles=fs=>fs.forEach(upload);
+$('drop').onclick=()=>$('picker').click();
+$('picker').onchange=()=>{onFiles([...$('picker').files]);$('picker').value=''};
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};
+$('drop').ondragleave=()=>$('drop').classList.remove('over');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');onFiles([...e.dataTransfer.files])};
+load();setInterval(load,3000);
+</script>
+</body>
+</html>
